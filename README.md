@@ -11,6 +11,39 @@ that the TP2 stacks attach to.
 
 ---
 
+## Implemented scope (CORE only)
+
+This delivery implements the required CORE scope: Step 1 (accounts), Steps 2a–2e
+(listing creation, read, update, delete and paginated search), Step 3 (public
+reads, owner-only writes and hidden listings), Step 5 (additive V2 schema),
+Steps 6a–6b (API versioning, V2 contract and grouped OpenAPI documents), and
+Step 8 (creation metric). BONUS steps 4, 7 and 9 are intentionally not
+implemented.
+
+### HTTP API
+
+- `POST /auth/register` and `GET /auth/me` — account registration and current user.
+- `POST /listings` — create a V1 listing (201 + `Location`).
+- `GET /listings/{id}` — read a visible listing.
+- `GET /listings?category=SPORTS&maxPrice=400&page=0&size=20` — filtered page.
+- `PUT /listings/{id}` — replace V1 public fields; optional `active` is unchanged when omitted.
+- `DELETE /listings/{id}` — delete an owned listing (204).
+- Add `?version=V1` or `?version=V2` to select the contract; omitted version defaults to V1.
+- V2 adds `negotiable`, address and coordinate fields. Private fields are returned only to the owner.
+- `GET /actuator/metrics/listings.creations` — successful listing creation counter.
+- OpenAPI groups: `/v3/api-docs/listings-v1` and `/v3/api-docs/listings-v2`.
+
+### Technical choices
+
+- Jakarta Bean Validation is applied at the HTTP boundary; malformed JSON and unknown enum values remain 400, invalid fields become 422.
+- Services own business rules and ownership checks; the controller translates HTTP requests and responses.
+- Liquibase migrations are additive; the original V1 changelogs are preserved.
+- Listing timestamps are truncated to microseconds to match PostgreSQL `TIMESTAMP` precision.
+- Spring Security uses HTTP Basic and stateless sessions; listing reads are public and writes require `SELLER`.
+- V1 and V2 use separate response DTOs so private V2 fields are never exposed to non-owners.
+
+---
+
 ## Prerequisites
 
 The project is **Spring Boot 4.1.1 / Java 27** with **PostgreSQL 16**. Two ways
@@ -177,9 +210,7 @@ The app reads `jdbc:postgresql://localhost:5435/listings` (user / password
 | <http://localhost:8082/?pgsql=listings-postgres&username=listings&db=listings> | Adminer, the database in the browser (password `listings`) |
 | <http://localhost:8080/actuator/liquibase> | the Liquibase changeSets applied to the database |
 
-On day 1 the business endpoints (`/auth/*`, `/listings*`) exist but return
-**500** with a `Not implemented yet` message, or **401** without credentials.
-The steps of [`exercise.md`](exercise.md) implement them.
+The CORE business endpoints are implemented in this delivery. Use the Bruno folders for the CORE steps to verify behavior against the specification.
 
 ---
 
@@ -276,11 +307,11 @@ The PostgreSQL schema is managed by **Liquibase**, not by Hibernate
 `databasechangelog`.
 
 | File | Provided / added | Content |
-|---|---|---|
-| `v1.0-init.yaml` | provided | `app_user.id`, `listing.id` |
-| `v1.0.1-identity.yaml` | provided | `email`, `username`, `password_hash`, `role`, `registration_date` on `app_user` |
-| `v1.0.2-listing.yaml` | you, Step 2a | V1 columns of `listing` |
-| `v1.1-v2-fields.yaml` | you, Step 5 | V2 columns of `listing` |
+|---|------------|---|
+| `v1.0-init.yaml` | provided   | `app_user.id`, `listing.id` |
+| `v1.0.1-identity.yaml` | provided   | `email`, `username`, `password_hash`, `role`, `registration_date` on `app_user` |
+| `v1.0.2-listing.yaml` | Step 2a    | V1 columns of `listing` |
+| `v1.1-v2-fields.yaml` | Step 5     | V2 columns of `listing` |
 
 Rules:
 
