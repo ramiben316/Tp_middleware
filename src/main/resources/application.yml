@@ -39,9 +39,15 @@ spring:
   # ---------------- Serialization (Jackson) ----------------
   # NB: null fields are NOT emitted by default (useful for the V1/V2
   #     visibility contract: a missing field = not exposed).
+
   jackson:
     default-property-inclusion: non_null
 
+  ai:
+    mcp:
+      server:
+        name: listings-api
+        protocol: MODERN
 # ---------------- Monitoring / Actuator ----------------
 management:
   endpoints:
