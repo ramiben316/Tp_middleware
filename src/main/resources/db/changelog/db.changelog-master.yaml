@@ -8,14 +8,17 @@
 #  NB: every migration must stay ADDITIVE (never modify an already
 #      published changelog).
 # =====================================================================
+
 databaseChangeLog:
 
   - include:
       file: classpath:db/changelog/v1.0-init.yaml
+
   - include:
       file: classpath:db/changelog/v1.0.1-identity.yaml
 
-  # - include:
-  #     file: classpath:db/changelog/v1.0.2-listing.yaml    # TODO (Step 2)
-  # - include:
-  #     file: classpath:db/changelog/v1.1-v2-fields.yaml    # TODO (Step 5)
+  - include:
+      file: classpath:db/changelog/v1.0.2-listing.yaml
+
+  - include:
+      file: classpath:db/changelog/v1.1-v2-fields.yaml
