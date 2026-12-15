@@ -12,6 +12,8 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.http.HttpMethod;
 
 /**
  * Basic security — PROVIDED skeleton (see exercise.md Step 1, hint).
@@ -88,7 +90,12 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/auth/register", "/actuator/**", "/v3/api-docs/**",
                                  "/swagger-ui/**", "/swagger-ui.html").permitAll()
-                .anyRequest().authenticated());
+                .requestMatchers(HttpMethod.GET, "/listings", "/listings/**").permitAll()
+                .requestMatchers(HttpMethod.POST, "/listings/**").hasRole("SELLER")
+                .requestMatchers(HttpMethod.PUT, "/listings/**").hasRole("SELLER")
+                .requestMatchers(HttpMethod.DELETE, "/listings/**").hasRole("SELLER")
+                .anyRequest().authenticated())
+            .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
         return http.build();
     }
 }
