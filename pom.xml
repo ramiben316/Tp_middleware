@@ -30,7 +30,12 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>
         </dependency>
-
+        <!-- =================== MCP Server ================= -->
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-starter-mcp-server-webmvc</artifactId>
+            <version>2.1.0-RC2</version>
+        </dependency>
         <!-- =================== Persistence ================= -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
